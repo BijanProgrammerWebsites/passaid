@@ -11,4 +11,4 @@ jobs:
             host: passaid.ir
             base-href: /
             project-name: passaid
-    secrets: inherit
+        secrets: inherit
