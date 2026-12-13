@@ -21,23 +21,16 @@ header {
     border-radius: 0.7rem;
 }
 
-.brand-icon,
 .appearance {
     display: grid;
     place-items: center;
 }
 
 .brand-icon {
+    display: block;
+    flex: none;
     width: 2.25rem;
     height: 2.25rem;
-    color: #fff;
-    background: #0066e5;
-    border-radius: 0.6rem;
-
-    svg {
-        width: 1.45rem;
-        height: 1.45rem;
-    }
 }
 
 .appearance {
