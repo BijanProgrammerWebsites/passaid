@@ -15,7 +15,14 @@ export class ThemeService {
 
     public constructor() {
         const isDarkTheme = localStorage.getItem(ThemeService.DARK_THEME_LOCALSTORAGE_KEY);
-        this.theme = !isDarkTheme || isDarkTheme === 'true' ? Theme.DARK : Theme.LIGHT;
+        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+        this.theme = (isDarkTheme === null ? systemTheme.matches : isDarkTheme === 'true') ? Theme.DARK : Theme.LIGHT;
+
+        systemTheme.addEventListener('change', ({matches}) => {
+            if (localStorage.getItem(ThemeService.DARK_THEME_LOCALSTORAGE_KEY) === null) {
+                this.theme = matches ? Theme.DARK : Theme.LIGHT;
+            }
+        });
     }
 
     private _theme: Theme = Theme.DARK;
@@ -25,20 +32,13 @@ export class ThemeService {
     }
 
     public set theme(value: Theme) {
-        if (value === Theme.LIGHT) {
-            document.documentElement.classList.remove(ThemeService.DARK_THEME_CLASSNAME);
-            localStorage.setItem(ThemeService.DARK_THEME_LOCALSTORAGE_KEY, 'false');
-        } else {
-            document.documentElement.classList.add(ThemeService.DARK_THEME_CLASSNAME);
-            localStorage.setItem(ThemeService.DARK_THEME_LOCALSTORAGE_KEY, 'true');
-        }
-
+        document.documentElement.classList.toggle(ThemeService.DARK_THEME_CLASSNAME, value === Theme.DARK);
         this._theme = value;
         this.theme$.next(this._theme);
     }
 
     public toggleTheme(): void {
-        if (this.theme === Theme.LIGHT) this.theme = Theme.DARK;
-        else this.theme = Theme.LIGHT;
+        this.theme = this.theme === Theme.LIGHT ? Theme.DARK : Theme.LIGHT;
+        localStorage.setItem(ThemeService.DARK_THEME_LOCALSTORAGE_KEY, String(this.theme === Theme.DARK));
     }
 }

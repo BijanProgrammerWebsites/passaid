@@ -1,11 +1,5 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit} from '@angular/core';
 import {Clipboard} from '@angular/cdk/clipboard';
-
-interface Strength {
-    value: number;
-    text: string;
-    color: string;
-}
 
 interface Settings {
     includeLowercaseLetters: boolean;
@@ -19,15 +13,17 @@ interface Settings {
     templateUrl: './home.component.html',
     styleUrls: ['./home.component.scss'],
 })
-export class HomeComponent implements OnInit {
+export class HomeComponent implements OnInit, OnDestroy {
     public password: string = '';
     public characterLength: number = 16;
-
-    public strength: Strength = {
-        value: 0,
-        text: '',
-        color: 'white',
-    };
+    public strengthLevel = 1;
+    public readonly strengthLabels = ['Weak', 'Medium', 'Strong', 'Perfect'] as const;
+    public readonly characterOptions = [
+        {key: 'includeLowercaseLetters', label: 'Lowercase letters', icon: 'aa', tone: 'blue'},
+        {key: 'includeUppercaseLetters', label: 'Uppercase letters', icon: 'AA', tone: 'violet'},
+        {key: 'includeNumbers', label: 'Numbers', icon: '123', tone: 'teal'},
+        {key: 'includeSymbols', label: 'Symbols', icon: '#', tone: 'orange'},
+    ] as const;
 
     public settings: Settings = {
         includeLowercaseLetters: true,
@@ -38,61 +34,69 @@ export class HomeComponent implements OnInit {
 
     public isGenerateButtonDisabled: boolean = false;
     public showCopiedNotice: boolean = false;
+    public copyFailed = false;
+    private copyNoticeTimeout?: ReturnType<typeof setTimeout>;
 
     public constructor(private clipboard: Clipboard) {}
 
     public ngOnInit(): void {
-        this.updateStrength();
         this.password = this.generatePassword();
     }
 
+    public ngOnDestroy(): void {
+        clearTimeout(this.copyNoticeTimeout);
+    }
+
     public settingsChangeHandler(): void {
-        this.updateStrength();
+        this.isGenerateButtonDisabled = this.generateEnabledSettingsIndices().length === 0;
     }
 
     public copyButtonClickHandler(): void {
         if (this.showCopiedNotice) return;
 
-        this.clipboard.copy(this.password);
+        this.showCopiedNotice = this.clipboard.copy(this.password);
+        this.copyFailed = !this.showCopiedNotice;
 
-        this.showCopiedNotice = true;
-        setTimeout(() => (this.showCopiedNotice = false), 1000);
+        if (this.showCopiedNotice) {
+            this.copyNoticeTimeout = setTimeout(() => (this.showCopiedNotice = false), 1600);
+        }
     }
 
     public generateButtonClickHandler(): void {
-        this.password = this.generatePassword();
-    }
+        if (this.isGenerateButtonDisabled) return;
 
-    private updateStrength(): void {
-        const enabledSettingsIndices = this.generateEnabledSettingsIndices();
-        this.isGenerateButtonDisabled = enabledSettingsIndices.length <= 0;
-        this.strength = this.generateStrength(enabledSettingsIndices.length);
+        clearTimeout(this.copyNoticeTimeout);
+        this.showCopiedNotice = false;
+        this.copyFailed = false;
+        this.password = this.generatePassword();
     }
 
     private generatePassword(): string {
         const enabledSettingsIndices = this.generateEnabledSettingsIndices();
-        if (enabledSettingsIndices.length <= 0) {
-            this.isGenerateButtonDisabled = true;
-            return 'password :/';
-        }
-
+        const usedSettingsIndices = new Set<number>();
         let password = '';
         for (let i = 0; i < this.characterLength; i++) {
             const settingsIndex = this.generateRandomItem(enabledSettingsIndices);
             password += this.generateRandomCharacter(settingsIndex);
+            usedSettingsIndices.add(settingsIndex);
         }
 
+        this.strengthLevel = this.ratePassword(password.length, usedSettingsIndices.size);
         return password;
     }
 
-    private generateEnabledSettingsIndices(): number[] {
-        const enabledSettingsIndices = [];
-        if (this.settings.includeLowercaseLetters) enabledSettingsIndices.push(0);
-        if (this.settings.includeUppercaseLetters) enabledSettingsIndices.push(1);
-        if (this.settings.includeNumbers) enabledSettingsIndices.push(2);
-        if (this.settings.includeSymbols) enabledSettingsIndices.push(3);
+    private ratePassword(length: number, characterTypes: number): number {
+        if (length >= 16 && characterTypes >= 3) return 4;
+        if (length >= 16 || (length >= 12 && characterTypes >= 2)) return 3;
+        if (length >= 8) return 2;
+        return 1;
+    }
 
-        return enabledSettingsIndices;
+    private generateEnabledSettingsIndices(): number[] {
+        return this.characterOptions
+            .map((option, index) => ({key: option.key, index}))
+            .filter(({key}) => this.settings[key])
+            .map(({index}) => index);
     }
 
     private generateRandomItem<T>(items: T[]): T {
@@ -134,43 +138,5 @@ export class HomeComponent implements OnInit {
 
     private generateRandomSymbol(): string {
         return this.generateRandomItem([...'!@#$%^&*']);
-    }
-
-    private generateStrength(value: number): Strength {
-        return {
-            value,
-            text: this.convertStrengthValueToText(value),
-            color: this.convertStrengthValueToColor(value),
-        };
-    }
-
-    private convertStrengthValueToText(value: number): string {
-        switch (value) {
-            case 1:
-                return 'Weak';
-            case 2:
-                return 'Medium';
-            case 3:
-                return 'Strong';
-            case 4:
-                return 'Perfect';
-            default:
-                return '';
-        }
-    }
-
-    private convertStrengthValueToColor(value: number): string {
-        switch (value) {
-            case 1:
-                return 'hsl(0deg 100% 80%)';
-            case 2:
-                return 'hsl(30deg 100% 80%)';
-            case 3:
-                return 'hsl(60deg 100% 80%)';
-            case 4:
-                return 'hsl(130deg 100% 80%)';
-            default:
-                return '';
-        }
     }
 }
