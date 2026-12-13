@@ -1,12 +1,13 @@
-const password = document.querySelector(".password");
-const length = document.querySelector("#character-length");
-const lengthDisplay = document.querySelector(".length-heading span");
+const select = (selector) => document.querySelector(selector);
+const password = select(".password");
+const length = select("#character-length");
+const lengthDisplay = select(".length-heading span");
 const options = [...document.querySelectorAll(".switch")];
-const optionsMessage = document.querySelector(".options-message");
-const generate = document.querySelector(".generate");
-const copy = document.querySelector(".copy");
-const feedback = document.querySelector(".feedback");
-const strength = document.querySelector(".strength-value");
+const optionsMessage = select(".options-message");
+const generate = select(".generate");
+const copy = select(".copy");
+const feedback = select(".feedback");
+const strength = select(".strength-value");
 const strengthLabel = strength.querySelector("span");
 const bars = strength.querySelectorAll(".bars span");
 
@@ -121,7 +122,7 @@ async function copyPassword() {
   }
 }
 
-const appearance = document.querySelector(".appearance");
+const appearance = select(".appearance");
 const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
 const root = document.documentElement;
 const themeKey = "isDarkTheme";

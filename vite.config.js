@@ -11,7 +11,14 @@ export default defineConfig({
       apply: "build",
       transformIndexHtml: {
         order: "post",
-        handler: (html) => minify(html, { collapseWhitespace: true, conservativeCollapse: true }),
+        handler: (html) =>
+          minify(html, {
+            collapseWhitespace: true,
+            collapseBooleanAttributes: true,
+            removeAttributeQuotes: true,
+            removeOptionalTags: true,
+            removeRedundantAttributes: true,
+          }),
       },
     },
   ],

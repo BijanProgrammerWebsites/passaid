@@ -1,26 +1,29 @@
 :root {
   color-scheme: light dark;
-  --page: light-dark(#f2f2f7, #101013);
-  --surface: light-dark(#fff, #1c1c21);
-  --text: light-dark(#111116, #f5f5f7);
-  --muted: light-dark(#585863, #aeaeb9);
-  --line: light-dark(#dedee6, #36363f);
-  --track: light-dark(#d7d7e2, #41414a);
-  --switch-off: light-dark(#e4e4eb, #484852);
-  --switch-on: light-dark(#249b3b, #248b38);
-  --positive: light-dark(#1d7832, #62dd79);
-  --strength-weak: light-dark(#b4232f, #ff858b);
-  --strength-medium: light-dark(#a74b00, #ffad66);
-  --strength-strong: light-dark(#786000, #f0cd62);
-  --accent: light-dark(#0066e5, #8cbcff);
-  --on-accent: light-dark(#fff, #0a203e);
-  --accent-soft: light-dark(#e5efff, #203350);
-  --violet: light-dark(#6926c7, #c9a1ff);
-  --violet-soft: light-dark(#eee6fa, #39284e);
-  --teal: light-dark(#007976, #73dcd3);
-  --teal-soft: light-dark(#dff4f2, #193d3b);
-  --orange: light-dark(#a74b00, #ffb774);
-  --orange-soft: light-dark(#fceddf, #482e20);
+  /* An initial custom property uses its fallback. A space suppresses the other color. */
+  --light: initial;
+  --dark: ;
+  --page: var(--light, #f2f2f7) var(--dark, #101013);
+  --surface: var(--light, #fff) var(--dark, #1c1c21);
+  --text: var(--light, #111116) var(--dark, #f5f5f7);
+  --muted: var(--light, #585863) var(--dark, #aeaeb9);
+  --line: var(--light, #dedee6) var(--dark, #36363f);
+  --track: var(--light, #d7d7e2) var(--dark, #41414a);
+  --switch-off: var(--light, #e4e4eb) var(--dark, #484852);
+  --switch-on: var(--light, #249b3b) var(--dark, #248b38);
+  --positive: var(--light, #1d7832) var(--dark, #62dd79);
+  --strength-weak: var(--light, #b4232f) var(--dark, #ff858b);
+  --strength-medium: var(--light, #a74b00) var(--dark, #ffad66);
+  --strength-strong: var(--light, #786000) var(--dark, #f0cd62);
+  --accent: var(--light, #0066e5) var(--dark, #8cbcff);
+  --on-accent: var(--light, #fff) var(--dark, #0a203e);
+  --accent-soft: var(--light, #e5efff) var(--dark, #203350);
+  --violet: var(--light, #6926c7) var(--dark, #c9a1ff);
+  --violet-soft: var(--light, #eee6fa) var(--dark, #39284e);
+  --teal: var(--light, #007976) var(--dark, #73dcd3);
+  --teal-soft: var(--light, #dff4f2) var(--dark, #193d3b);
+  --orange: var(--light, #a74b00) var(--dark, #ffb774);
+  --orange-soft: var(--light, #fceddf) var(--dark, #482e20);
   --control-shadow: 0 2px var(--control-blur, 6px) rgb(0 0 0 / 8%);
   font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   background: var(--page);
@@ -29,6 +32,8 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --light: ;
+  --dark: initial;
   --control-blur: 8px;
 }
 
@@ -38,6 +43,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
+    --light: ;
+    --dark: initial;
     --control-blur: 8px;
   }
 }
@@ -72,6 +79,12 @@ button:disabled {
   outline-offset: 3px;
 }
 
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
 .copy svg,
 .appearance svg {
   display: block;
@@ -92,8 +105,7 @@ main {
 }
 
 header,
-.brand,
-.appearance {
+.brand {
   display: flex;
   align-items: center;
 }
@@ -114,11 +126,6 @@ header {
   border-radius: 0.7rem;
 }
 
-.appearance {
-  display: grid;
-  place-items: center;
-}
-
 .brand-icon {
   display: block;
   flex: none;
@@ -127,6 +134,8 @@ header {
 }
 
 .appearance {
+  display: grid;
+  place-items: center;
   flex: none;
   width: 44px;
   height: 44px;
@@ -150,8 +159,7 @@ header {
 .strength,
 .strength-value,
 .length-heading,
-.range-ends,
-.option {
+.range-ends {
   display: flex;
   align-items: center;
   gap: 0.7rem;
@@ -181,16 +189,14 @@ header {
 }
 
 .lock-icon {
-  display: flex;
   flex: none;
   color: var(--muted);
-}
-.lock-icon svg {
   width: 1rem;
   height: 1rem;
 }
 
 .generate svg {
+  flex: none;
   width: 1.4rem;
   height: 1.4rem;
 }
@@ -358,6 +364,8 @@ input[type="range"]::-moz-range-thumb {
 
 .option {
   display: grid;
+  align-items: center;
+  gap: 0.7rem;
   grid-template-columns: auto minmax(0, 1fr) auto;
   min-height: 48px;
   margin-inline: 0.9rem;
@@ -433,9 +441,6 @@ input[type="range"]::-moz-range-thumb {
   border-radius: 0.9rem;
   font-size: 1.2rem;
   font-weight: 650;
-}
-.generate svg {
-  flex: none;
 }
 .generate:disabled {
   color: var(--muted);
