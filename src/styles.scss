@@ -21,7 +21,7 @@
     --teal-soft: #dff4f2;
     --orange: #a74b00;
     --orange-soft: #fceddf;
-    --control-shadow: 0 2px 6px #0002;
+    --control-shadow: 0 2px 6px rgb(0 0 0 / 8%);
     font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     background: var(--page);
     color: var(--text);
@@ -50,7 +50,7 @@
     --teal-soft: #193d3b;
     --orange: #ffb774;
     --orange-soft: #482e20;
-    --control-shadow: 0 2px 8px #0005;
+    --control-shadow: 0 2px 8px rgb(0 0 0 / 8%);
 }
 
 *,
